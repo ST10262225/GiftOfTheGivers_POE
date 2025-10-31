@@ -1,0 +1,164 @@
+﻿
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+     <link rel="stylesheet" href="~/css/menu.css" asp-append-version="true" />
+    <title>Gift of the Givers - Home</title>
+    <style>
+.user-menu {
+    position: relative;
+    display: inline-block;
+    z-index: 1002;
+}
+
+.user-name {
+    margin-top: 2rem;
+    cursor: pointer;
+    font-weight: bold;
+    padding: 5px 10px;
+}
+
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 50%;
+    background-color: white;
+    min-width: 120px;
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+    z-index: 1002;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.dropdown-menu li {
+    padding: 5px 10px;
+}
+
+.dropdown-menu li a {
+    color: black;
+    z-index: 1002;
+    text-decoration: none;
+    display: block;
+    background-color: white;
+    transition: background-color 0.3s ease;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.dropdown-menu li a:hover {
+    background-color: grey; 
+    color: white;
+}
+
+.user-menu:hover .dropdown-menu {
+    display: block;
+    z-index: 1003;
+}
+
+
+
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <!-- Logo -->
+        <a href="/home" class="logo">
+            <img src="https://cdn2.iconfinder.com/data/icons/love-set-01/100/Set_love_signs__25-512.png" alt="User Icon" class="icon" style="width:5rem;height:5rem;border-radius:100%" />
+        </a>
+        @inject IHttpContextAccessor HttpContextAccessor
+        <!-- Centered Menu Items -->
+        <ul class="menu">
+            <li><a href="/home">Home</a></li>
+            @if (HttpContextAccessor.HttpContext.Session.GetString("user_role") != "Admin")
+                {
+            <li><a href="/About">About Us</a></li>
+            <li><a href="/Donations"> Resource Donations</a></li>
+            <li><a href="/Volunteers">Volunteers</a></li>
+          
+            <li><a href="/Incidents">Incident Reports</a></li>
+                }
+                 @if (HttpContextAccessor.HttpContext.Session.GetString("user_role") == "Admin")
+                {
+            <li><a href="/Tasks">create task</a></li>
+                <li><a href="/task_in"> assign</a></li>
+           
+                }
+        </ul>
+
+        <!-- Login and Register Buttons -->
+        <div class="auth-buttons">
+            
+            <div class="user-menu">
+                @if (HttpContextAccessor.HttpContext.Session.GetString("user_name") != null)
+                {
+                    <div class="user-info" style="display:inline-flex">
+                        <div class="user-menu" style="margin-top:2rem">
+                            <span class="user-name">
+                                @HttpContextAccessor.HttpContext.Session.GetString("user_name")...
+                            </span>
+
+                            <ul class="dropdown-menu">
+                                @if (HttpContextAccessor.HttpContext.Session.GetString("user_role") != "Admin")
+                                {
+                                
+                                @if (HttpContextAccessor.HttpContext.Session.GetString("user_role") != "Volunteer")
+                                {
+                                    <li><a href="/user_donations">Donations</a></li>
+                                    <li><a href="/view_disaster">Incidents</a></li>
+                                }
+
+                                @if (HttpContextAccessor.HttpContext.Session.GetString("user_role") == "Volunteer")
+                                {
+                                    <li><a href="/task_in">Volunteer</a></li>
+                                }
+                                <li><a href="/profile">Profile</a></li>
+                }
+                                <li><a href="/logout">Logout</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="user-icon">
+
+                            @if (HttpContextAccessor.HttpContext.Session.GetString("user_gender") == "Male")
+                            {
+                                <img src="https://static.vecteezy.com/system/resources/previews/024/183/506/non_2x/male-avatar-portrait-of-a-young-blond-guy-illustration-of-male-character-in-modern-color-style-vector.jpg" alt="User Icon" class="icon" style="width:5rem;height:5rem;border-radius:100%" />
+
+                            }
+                            @if (HttpContextAccessor.HttpContext.Session.GetString("user_gender") == "Female")
+                            {
+                                <img src="https://th.bing.com/th/id/OIP.MVJcYEbxpX4e2MAmqWtXAwHaHa?rs=1&pid=ImgDetMain" alt="User Icon" class="icon" style="width:5rem;height:5rem;border-radius:100%" />
+
+                            }
+                            @if (HttpContextAccessor.HttpContext.Session.GetString("user_gender") == "both")
+                            {
+                                <img src="https://static.vecteezy.com/system/resources/previews/002/788/723/original/gender-equality-concept-men-and-women-character-on-the-scales-for-gender-equality-illustration-flat-vector.jpg" alt="User Icon" class="icon" style="width:5rem;height:5rem;border-radius:100%" />
+
+                            }
+                          
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <a href="/Login">Login</a>
+                    <a href="/Register">Register</a>
+                }
+            </div>
+
+         
+
+
+
+        </div>
+    </nav>
+    <div style="width:100%;height:5rem"></div>
+</body>
+</html>

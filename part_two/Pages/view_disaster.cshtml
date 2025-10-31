@@ -1,0 +1,275 @@
+﻿@page
+@model part_two.Pages.view_disasterModel
+@{
+}
+
+@Html.Partial("_Menu")
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<style>
+    body {
+        padding: 0;
+        margin: 0;
+    }
+
+    h2 {
+        color: grey;
+        font-weight: 600;
+    }
+
+    /* Container styles */
+    .container {
+        max-width: 100%;
+        margin-left: 1%;
+        margin-right: 1%;
+    }
+
+    /* Scrollable div */
+    .scrollable-table-container {
+        height: 60vh;
+        width: 100%;
+        overflow-y: auto;
+        border: none;
+        background-color: white;
+    }
+
+    .donations-table {
+        width: 98%;
+        border-collapse: collapse;
+        background-color: white;
+    }
+
+        .donations-table th,
+        .donations-table td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .donations-table th {
+            background-color: #f8f9fa;
+            color: #343a40;
+            font-weight: bold;
+        }
+
+        .donations-table tr:hover {
+            background-color: #f1f1f1;
+        }
+
+    .text-center {
+        text-align: center;
+        font-style: italic;
+        color: grey;
+    }
+
+    .empty-row {
+        color: #6c757d;
+        text-align: center;
+    }
+
+    .donation-header {
+        background: url('https://www.goodthingsguy.com/wp-content/uploads/2020/10/meals-on-wheels-1024x681.jpg') no-repeat center center;
+        background-size: cover;
+        color: white;
+        padding: 40px 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .header-description {
+        font-size: 1.2em;
+        margin-top: 10px;
+    }
+
+    .info-icon {
+        cursor: pointer;
+        color: #007bff;
+        margin-left: 5px;
+    }
+
+  
+
+    .close-popup {
+        cursor: pointer;
+        color: #ff0000;
+        float: right;
+        font-size: 20px;
+    }
+
+    .popup-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+    }
+
+    .popup-header {
+        font-size: 1.5em;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .donation-details-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+
+        .donation-details-table td {
+            padding: 10px;
+            border-bottom: 1px solid #ccc;
+        }
+
+            .donation-details-table td:first-child {
+                font-weight: bold;
+                width: 30%; /* Adjust as needed */
+            }
+
+    .popup-template {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: white;
+        padding: 20px;
+        border: 2px solid #007bff;
+        border-radius: 10px;
+        box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.3);
+        z-index: 1000;
+        max-width: 600px;
+        width: 80%;
+        max-height: 80vh;
+        overflow: hidden; 
+    }
+
+    #popupContent {
+        overflow-y: auto; 
+        max-height: 60vh;
+    }
+
+</style>
+
+<div class="donation-form-container">
+    <div class="donation-page">
+        @inject IHttpContextAccessor HttpContextAccessor
+        <header class="donation-header">
+            <h1 style="color:white">@HttpContextAccessor.HttpContext.Session.GetString("user_name")'s Incident Reports</h1>
+        </header>
+    </div>
+
+    <div class="container">
+        <div class="scrollable-table-container">
+            <table class="donations-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Incident Title</th>
+                        <th>Incident Date</th>
+                        <th>Province</th>
+                        <th>Town</th>
+                        <th>Village</th>
+                        <th>Affected Population</th>
+                        <th>Incident Description</th>
+                        <th>Created At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.IncidentTitles.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="10" class="empty-row">No incidents found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        for (int i = 0; i < Model.IncidentTitles.Count; i++)
+                        {
+                            <tr>
+                                <td>@Model.IncidentIds[i]</td>
+                                <td>@Model.IncidentTitles[i]</td>
+                                <td>@Model.IncidentDates[i]</td>
+                                <td>@Model.Provinces[i]</td>
+                                <td>@Model.Towns[i]</td>
+                                <td>@Model.Villages[i]</td>
+                                <td>@Model.AffectedPopulations[i]</td>
+                                <td>@Model.IncidentDescriptions[i]</td>
+                                <td>@Model.CreatedAt[i]</td>
+                                <td>
+                                    <button class="view-temp-btn" onclick="showPopup(@i)">
+                                        <i class="fa fa-eye" aria-hidden="true"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="popup-overlay" id="popupOverlay" onclick="closePopup()"></div>
+<div class="popup-template" id="popupTemplate">
+    <span class="close-popup" onclick="closePopup()">X</span>
+    <div id="popupContent" style="overflow:auto"></div>
+</div>
+
+<script>
+    function showPopup(index) {
+        const incidentDetails = `
+                    <div class="popup-header">Incident Details</div>
+                    <table class="donation-details-table">
+                        <tr>
+                            <td><strong>ID</strong></td>
+                            <td>: ${document.querySelectorAll('.donations-table tbody tr')[index].children[0].innerText}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Incident Title</strong></td>
+                            <td>: ${document.querySelectorAll('.donations-table tbody tr')[index].children[1].innerText}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Incident Date</strong></td>
+                            <td>: ${document.querySelectorAll('.donations-table tbody tr')[index].children[2].innerText}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Province</strong></td>
+                            <td>: ${document.querySelectorAll('.donations-table tbody tr')[index].children[3].innerText}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Town</strong></td>
+                            <td>: ${document.querySelectorAll('.donations-table tbody tr')[index].children[4].innerText}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Village</strong></td>
+                            <td>: ${document.querySelectorAll('.donations-table tbody tr')[index].children[5].innerText}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Affected Population</strong></td>
+                            <td>: ${document.querySelectorAll('.donations-table tbody tr')[index].children[6].innerText}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Incident Description</strong></td>
+                            <td>: ${document.querySelectorAll('.donations-table tbody tr')[index].children[7].innerText}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Created At</strong></td>
+                            <td>: ${document.querySelectorAll('.donations-table tbody tr')[index].children[8].innerText}</td>
+                        </tr>
+                    </table>
+                `;
+            document.getElementById('popupContent').innerHTML = incidentDetails;
+        document.getElementById('popupOverlay').style.display = 'block';
+        document.getElementById('popupTemplate').style.display = 'block';
+        }
+
+        function closePopup() {
+        document.getElementById('popupOverlay').style.display = 'none';
+        document.getElementById('popupTemplate').style.display = 'none';
+        }
+</script>

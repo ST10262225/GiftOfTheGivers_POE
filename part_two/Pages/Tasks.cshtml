@@ -1,0 +1,103 @@
+﻿@page
+@model part_two.Pages.TasksModel
+@{
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Task - Gift of the Givers Foundation</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: white;
+        }
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+        
+        }
+        h1 {
+            color: #333;
+        }
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #007BFF;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    @Html.Partial("_Menu")
+
+    <div class="container">
+        <h1>Create a Task</h1>
+        <form method="post">
+            <label for="TaskTitle">Task Title</label>
+            <input type="text" id="TaskTitle" name="TaskTitle" required>
+
+            <label for="Description">Description</label>
+            <textarea id="Description" name="Description" rows="5" required></textarea>
+
+            <label for="StartDate">Start Date</label>
+            <input type="date" id="StartDate" name="StartDate" required>
+
+            <label for="EndDate">End Date</label>
+            <input type="date" id="EndDate" name="EndDate" required>
+
+            <label for="AssignedVolunteer">Assign Volunteer</label>
+            <select id="AssignedVolunteer" name="AssignedVolunteer">
+                @for(int count=0;count<Model.id.Count;count++)
+                {
+                    <option value="@Model.id[count]">@Model.name[count]</option>
+                }
+            </select>
+            <label for="AssignedVolunteer">Assign Incident</label>
+            <select id="AssignedVolunteer" name="Assignedincident">
+                @for (int count = 0; count < Model.ids.Count; count++)
+                {
+                    <option value="@Model.ids[count]">@Model.names[count]</option>
+                }
+            </select>
+
+            @if (Model.message == "done" && Model.message != ""){
+
+                <p style="color:green">Task is created successfully</p>
+            }
+            @if (Model.message != "done" && Model.message != "")
+            {
+                <p style="color:red">Failed to create Task, try again later</p>
+
+            }
+            <button type="submit">Create Task</button>
+        </form>
+    </div>
+</body>
+</html>
+@Html.Partial("_footer")

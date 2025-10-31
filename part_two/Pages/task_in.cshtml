@@ -1,0 +1,281 @@
+﻿@page
+@model part_two.Pages.task_inModel
+@{
+    
+}
+
+@Html.Partial("_Menu")
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<style>
+
+    body {
+        padding: 0;
+        margin: 0;
+    }
+
+    h2 {
+        color: grey;
+        font-weight: 600;
+    }
+
+    .container {
+        max-width: 100%;
+        margin-left: 1%;
+        margin-right: 1%;
+    }
+
+    .scrollable-table-container {
+        height: 60vh;
+        width: 100%;
+        overflow-y: auto;
+        border: none;
+        background-color: white;
+    }
+
+    .tasks-table {
+        width: 98%;
+        border-collapse: collapse;
+        background-color: white;
+    }
+
+        .tasks-table th,
+        .tasks-table td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .tasks-table th {
+            background-color: #f8f9fa;
+            color: #343a40;
+            font-weight: bold;
+        }
+
+        .tasks-table tr:hover {
+            background-color: #f1f1f1;
+        }
+
+    .text-center {
+        text-align: center;
+        font-style: italic;
+        color: grey;
+    }
+
+    .empty-row {
+        color: #6c757d;
+        text-align: center;
+    }
+
+    .task-header {
+        background: url('https://www.goodthingsguy.com/wp-content/uploads/2020/10/meals-on-wheels-1024x681.jpg') no-repeat center center;
+        background-size: cover;
+        color: white;
+        padding: 40px 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .header-description {
+        font-size: 1.2em;
+        margin-top: 10px;
+    }
+
+    .info-icon {
+        cursor: pointer;
+        color: #007bff;
+        margin-left: 5px;
+    }
+
+    .popup-template {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: white;
+        padding: 20px;
+        border: 2px solid #007bff;
+        border-radius: 10px;
+        box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.3);
+        z-index: 1000;
+        max-width: 600px;
+        width: 80%;
+    }
+
+    .close-popup {
+        cursor: pointer;
+        color: #ff0000;
+        float: right;
+        font-size: 20px;
+    }
+
+    .popup-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+    }
+
+    .popup-header {
+        font-size: 1.5em;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .task-details-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+
+        .task-details-table td {
+            padding: 10px;
+            border-bottom: 1px solid #ccc;
+        }
+
+            .task-details-table td:first-child {
+                font-weight: bold;
+                width: 30%; /* Adjust as needed */
+            }
+</style>
+
+<div class="task-form-container">
+    <div class="task-page">
+        @inject IHttpContextAccessor HttpContextAccessor
+        <header class="task-header">
+            <h1 style="color:white">@HttpContextAccessor.HttpContext.Session.GetString("user_name")'s Tasks</h1>
+        </header>
+    </div>
+
+    <div class="container">
+        <div class="scrollable-table-container">
+            <table class="tasks-table">
+                <thead>
+                    <tr>
+                        <th>Task ID</th>
+                        <th>Task Title</th>
+                        <th>Task Description</th>
+                        <th>Due Date</th>
+                        <th>Incident ID</th>
+                        <th>Incident Title</th>
+                        <th>Incident Date</th>
+                        <th>Assigned User ID</th>
+                        <th>Assigned User Name</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.taskNames.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="10" class="empty-row">No tasks found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        for (int i = 0; i < Model.taskNames.Count; i++)
+                        {
+                            <tr>
+                                <td>@Model.taskIds[i]</td>
+                                <td>@Model.taskNames[i]</td>
+                                <td>@Model.taskDescriptions[i]</td>
+                                <td>@Model.dueDates[i]</td>
+                                <td>@Model.incidentIds[i]</td>
+                                <td>@Model.incidentTitles[i]</td>
+                                <td>@Model.incidentDates[i]</td>
+                                <td>@Model.assignedUserIds[i]</td>
+                                <td>@Model.assignedUserNames[i]</td>
+                                <td>
+                                    <button class="view-temp-btn" onclick="showPopup(@i)">
+                                        <i class="fa fa-eye" aria-hidden="true"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="popup-overlay" id="popupOverlay" onclick="closePopup()"></div>
+<div class="popup-template" id="popupTemplate">
+    <span class="close-popup" onclick="closePopup()">X</span>
+    <div id="popupContent"></div>
+</div>
+
+<script>
+    // Store task details in a data structure for easier access
+    var tasks = [];
+    @for (int i = 0; i < Model.taskNames.Count; i++)
+    {
+        <text>
+                tasks.push({
+                    taskId: '@Model.taskIds[i]',
+                taskName: '@Model.taskNames[i]',
+                taskDescription: '@Model.taskDescriptions[i]',
+                dueDate: '@Model.dueDates[i]',
+                incidentId: '@Model.incidentIds[i]',
+                incidentTitle: '@Model.incidentTitles[i]',
+                incidentDate: '@Model.incidentDates[i]',
+                assignedUserId: '@Model.assignedUserIds[i]',
+                assignedUserName: '@Model.assignedUserNames[i]',
+                province: '@Model.provinces[i]',  
+                town: '@Model.towns[i]',
+                village: '@Model.villages[i]',
+                affectedPopulation: '@Model.affectedPopulations[i]',
+                incidentDescription: '@Model.incidentDescriptions[i]',
+                email: '@Model.emails[i]',
+                createdAt: '@Model.createdAts[i]'
+                    });
+        </text>
+    }
+
+        function showPopup(index) {
+            const task = tasks[index]; // Access task details by index
+            const taskDetails = `
+                <div class="popup-header">Task Details</div>
+                <table class="task-details-table">
+                    <tr><td><strong>Task ID</strong></td><td>: ${task.taskId}</td></tr>
+                    <tr><td><strong>Task Title</strong></td><td>: ${task.taskName}</td></tr>
+                    <tr><td><strong>Task Description</strong></td><td>: ${task.taskDescription}</td></tr>
+                    <tr><td><strong>Due Date</strong></td><td>: ${task.dueDate}</td></tr>
+                    <tr><td><strong>Incident ID</strong></td><td>: ${task.incidentId}</td></tr>
+                    <tr><td><strong>Incident Title</strong></td><td>: ${task.incidentTitle}</td></tr>
+                    <tr><td><strong>Incident Date</strong></td><td>: ${task.incidentDate}</td></tr>
+                    <tr><td><strong>Assigned User ID</strong></td><td>: ${task.assignedUserId}</td></tr>
+                    <tr><td><strong>Assigned User Name</strong></td><td>: ${task.assignedUserName}</td></tr>
+                </table>
+                <div class="incident-details">
+                    <div class="popup-header">Incident Details</div>
+                    <table class="task-details-table">
+                        <tr><td><strong>Incident Title</strong></td><td>: ${task.incidentTitle}</td></tr>
+                        <tr><td><strong>Incident Date</strong></td><td>: ${task.incidentDate}</td></tr>
+                        <tr><td><strong>Province</strong></td><td>: ${task.province}</td></tr>
+                        <tr><td><strong>Town</strong></td><td>: ${task.town}</td></tr>
+                        <tr><td><strong>Village</strong></td><td>: ${task.village}</td></tr>
+                        <tr><td><strong>Affected Population</strong></td><td>: ${task.affectedPopulation}</td></tr>
+                        <tr><td><strong>Incident Description</strong></td><td>: ${task.incidentDescription}</td></tr>
+                        <tr><td><strong>Email</strong></td><td>: ${task.email}</td></tr>
+                        <tr><td><strong>Created At</strong></td><td>: ${task.createdAt}</td></tr>
+                    </table>
+                </div>
+            `;
+            document.getElementById('popupContent').innerHTML = taskDetails;
+            document.getElementById('popupOverlay').style.display = 'block';
+            document.getElementById('popupTemplate').style.display = 'block';
+        }
+
+    function closePopup() {
+        document.getElementById('popupOverlay').style.display = 'none';
+        document.getElementById('popupTemplate').style.display = 'none';
+    }
+</script>
+
+@Html.Partial("_footer")

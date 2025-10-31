@@ -1,0 +1,304 @@
+﻿@page
+@model part_two.Pages.user_donationsModel
+@{
+}
+
+@Html.Partial("_Menu")
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<style>
+    body{
+        .padding:0;
+        margin:0;
+    }
+    h2 {
+        color: grey;
+        font-weight: 600;
+    }
+
+    /* Container styles */
+    .container {
+        max-width: 100%;
+       
+        margin-left:1%;
+        margin-right:1%;
+    }
+
+    /* Scrollable div */
+    .scrollable-table-container {
+        height: 60vh;
+        width: 100%;
+        overflow-y: auto;
+        border: none;
+        background-color: white;
+    }
+
+    .donations-table {
+        width: 98%;
+        border-collapse: collapse;
+        background-color: white;
+    }
+
+        .donations-table th,
+        .donations-table td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .donations-table th {
+            background-color: #f8f9fa;
+            color: #343a40;
+            font-weight: bold;
+        }
+
+        .donations-table tr:hover {
+            background-color: #f1f1f1;
+        }
+
+    .text-center {
+        text-align: center;
+        font-style: italic;
+        color: grey;
+    }
+
+    .empty-row {
+        color: #6c757d;
+        text-align: center;
+    }
+
+    .donation-header {
+        background: url('https://www.goodthingsguy.com/wp-content/uploads/2020/10/meals-on-wheels-1024x681.jpg') no-repeat center center;
+        background-size: cover;
+        color: white;
+        padding: 40px 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .header-description {
+        font-size: 1.2em;
+        margin-top: 10px;
+    }
+
+    .info-icon {
+        cursor: pointer;
+        color: #007bff;
+        margin-left: 5px;
+    }
+
+    .popup-template {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: white;
+        padding: 20px;
+        border: 2px solid #007bff;
+        border-radius: 10px;
+        box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.3);
+        z-index: 1000;
+        max-width: 600px;
+        width: 80%;
+    }
+
+    .close-popup {
+        cursor: pointer;
+        color: #ff0000;
+        float: right;
+        font-size: 20px;
+    }
+
+    .popup-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+    }
+
+    .popup-header {
+        font-size: 1.5em;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .invoice-details {
+        margin-top: 10px;
+        line-height: 1.6;
+    }
+
+
+    .view-temp-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #007bff;
+    }
+
+        .view-temp-btn:hover {
+            color: #0056b3;
+        }
+
+    .donation-details-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+
+        .donation-details-table td {
+            padding: 10px;
+            border-bottom: 1px solid #ccc;
+        }
+
+            .donation-details-table td:first-child {
+                font-weight: bold;
+                width: 30%; /* Adjust as needed */
+            }
+
+</style>
+
+<div class="donation-form-container">
+    <!-- Donation Page -->
+    <div class="donation-page">
+        @inject IHttpContextAccessor HttpContextAccessor
+        <header class="donation-header">
+            <h1 style="color:white">@HttpContextAccessor.HttpContext.Session.GetString("user_name")'s Donations</h1>
+        </header>
+    </div>
+
+    <div class="container">
+        <!-- Scrollable table div -->
+        <div class="scrollable-table-container">
+            <table class="donations-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone Number</th>
+                        <th>Gender</th>
+                        <th>Role</th>
+                        <th>Donated</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Why Donate</th>
+                        <th>Distributed [?]</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.DonorNames.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="11" class="empty-row">No donations found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        for (int i = 0; i < Model.DonorNames.Count; i++)
+                        {
+                            <tr>
+                                <td>@Model.DonorNames[i]</td>
+                                <td>@Model.DonorEmails[i]</td>
+                                <td>@Model.PhoneNumbers[i]</td>
+                                <td>@Model.Genders[i]</td>
+                                <td>@Model.Roles[i]</td>
+                                <td>@Model.DonationTypes[i]</td>
+                                <td>@Model.DatesDonated[i]</td>
+                                <td>@Model.TimesDonated[i]</td>
+                                <td>@Model.DonationDetails[i]</td>
+                                <td>
+                                    @if(Model.SharedTo[i].Equals( "no"))
+                                    {
+                                        <span>Not Distributed</span>
+                                        <span class="info-icon" title="The donation is not yet distributed or assigned to any accident.">?</span>
+                                    }
+                                    else
+                                    {
+                                        @Model.SharedTo[i]
+                                    }
+                                </td>
+                                <td>
+                                    <button class="view-temp-btn" onclick="showPopup(@i)">
+                                        <i class="fa fa-eye" aria-hidden="true"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="popup-overlay" id="popupOverlay" onclick="closePopup()"></div>
+<div class="popup-template" id="popupTemplate">
+    <span class="close-popup" onclick="closePopup()">X</span>
+    <div id="popupContent"></div>
+</div>
+
+<script>
+    function showPopup(index) {
+        const donationDetails = `
+            <div class="popup-header">Donation Details</div>
+            <table class="donation-details-table">
+                <tr>
+                    <td><strong>Donor Name</strong></td>
+                    <td>:${document.querySelectorAll('.donations-table tbody tr')[index].children[0].innerText}</td>
+                </tr>
+                <tr>
+                    <td><strong>Email</strong></td>
+                    <td>:${document.querySelectorAll('.donations-table tbody tr')[index].children[1].innerText}</td>
+                </tr>
+                <tr>
+                    <td><strong>Phone Number</strong></td>
+                    <td>:${document.querySelectorAll('.donations-table tbody tr')[index].children[2].innerText}</td>
+                </tr>
+                <tr>
+                    <td><strong>Gender</strong></td>
+                    <td>:${document.querySelectorAll('.donations-table tbody tr')[index].children[3].innerText}</td>
+                </tr>
+                <tr>
+                    <td><strong>Role</strong></td>
+                    <td>:${document.querySelectorAll('.donations-table tbody tr')[index].children[4].innerText}</td>
+                </tr>
+                <tr>
+                    <td><strong>Donated Item</strong></td>
+                    <td>:${document.querySelectorAll('.donations-table tbody tr')[index].children[5].innerText}</td>
+                </tr>
+                <tr>
+                    <td><strong>Date:</strong></td>
+                    <td>:${document.querySelectorAll('.donations-table tbody tr')[index].children[6].innerText}</td>
+                </tr>
+                <tr>
+                    <td><strong>Time</strong></td>
+                    <td>:${document.querySelectorAll('.donations-table tbody tr')[index].children[7].innerText}</td>
+                </tr>
+                <tr>
+                    <td><strong>Reason for Donation</strong></td>
+                    <td>:${document.querySelectorAll('.donations-table tbody tr')[index].children[8].innerText}</td>
+                </tr>
+                <tr>
+                    <td><strong>Distributed</strong></td>
+                    <td>:${document.querySelectorAll('.donations-table tbody tr')[index].children[9].innerText}</td>
+                </tr>
+            </table>
+        `;
+        document.getElementById('popupContent').innerHTML = donationDetails;
+        document.getElementById('popupOverlay').style.display = 'block';
+        document.getElementById('popupTemplate').style.display = 'block';
+    }
+
+
+    function closePopup() {
+        document.getElementById('popupOverlay').style.display = 'none';
+        document.getElementById('popupTemplate').style.display = 'none';
+    }
+</script>
+
+@Html.Partial("_footer")
