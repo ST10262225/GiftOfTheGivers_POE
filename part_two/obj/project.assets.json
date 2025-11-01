@@ -178,11 +178,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\RC_Student_Lab\\Downloads\\part_two\\part_two\\part_two\\part_two.csproj",
+      "projectUniqueName": "C:\\Users\\RC_Student_Lab\\source\\repos\\part_two\\part_two\\part_two\\part_two.csproj",
       "projectName": "part_two",
-      "projectPath": "C:\\Users\\RC_Student_Lab\\Downloads\\part_two\\part_two\\part_two\\part_two.csproj",
+      "projectPath": "C:\\Users\\RC_Student_Lab\\source\\repos\\part_two\\part_two\\part_two\\part_two.csproj",
       "packagesPath": "C:\\Users\\RC_Student_Lab\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\RC_Student_Lab\\Downloads\\part_two\\part_two\\part_two\\obj\\",
+      "outputPath": "C:\\Users\\RC_Student_Lab\\source\\repos\\part_two\\part_two\\part_two\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
