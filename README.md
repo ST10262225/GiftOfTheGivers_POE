@@ -49,7 +49,7 @@ Setup Instructions
 
 Clone the repository
 
-git clone https://github.com/ST10262225/GiftOfTheGivers_WebApp.git
+git clone https://github.com/ST10262225/GiftOfTheGivers_POE.git
 
 Open in Visual Studio
 
